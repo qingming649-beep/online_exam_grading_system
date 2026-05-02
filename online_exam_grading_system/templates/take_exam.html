@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}参加考试{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 id="examTitle">考试</h2>
+    <div id="nameInput">
+        <label>请输入您的姓名</label>
+        <input type="text" id="studentName" required>
+        <button onclick="startExam()" class="btn btn-primary">开始考试</button>
+    </div>
+    <div id="examContent" style="display: none;"></div>
+</div>
+
+<script>
+let questions = [];
+const examId = '{{ exam_id }}';
+
+async function loadExam() {
+    const examsRes = await fetch('/api/exams');
+    const exams = await examsRes.json();
+    const exam = exams.find(e => e.id === examId);
+    if (exam) {
+        document.getElementById('examTitle').textContent = exam.title;
+    }
+    
+    const res = await fetch(`/api/exams/${examId}/questions`);
+    questions = await res.json();
+}
+
+function startExam() {
+    const name = document.getElementById('studentName').value;
+    if (!name) {
+        alert('请输入姓名');
+        return;
+    }
+    
+    document.getElementById('nameInput').style.display = 'none';
+    const contentDiv = document.getElementById('examContent');
+    contentDiv.style.display = 'block';
+    
+    contentDiv.innerHTML = `
+        <form id="answerForm">
+            ${questions.map((q, idx) => `
+                <div style="margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 4px;">
+                    <h4>${idx + 1}. ${q.content} (${q.score}分)</h4>
+                    ${q.type === 'single_choice' ? q.options.map(opt => `
+                        <div style="margin: 8px 0;">
+                            <label><input type="radio" name="q_${q.id}" value="${opt.charAt(0)}"> ${opt}</label>
+                        </div>
+                    `).join('') : `
+                        <div style="margin: 8px 0;">
+                            <label><input type="radio" name="q_${q.id}" value="true"> 正确</label>
+                        </div>
+                        <div style="margin: 8px 0;">
+                            <label><input type="radio" name="q_${q.id}" value="false"> 错误</label>
+                        </div>
+                    `}
+                </div>
+            `).join('')}
+            <button type="submit" class="btn btn-primary">提交答案</button>
+        </form>
+    `;
+    
+    document.getElementById('answerForm').addEventListener('submit', submitAnswers);
+}
+
+async function submitAnswers(e) {
+    e.preventDefault();
+    const answers = {};
+    questions.forEach(q => {
+        const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        if (selected) {
+            answers[q.id] = selected.value;
+        }
+    });
+    
+    const res = await fetch(`/api/exams/${examId}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            student_name: document.getElementById('studentName').value,
+            answers
+        })
+    });
+    const result = await res.json();
+    
+    const contentDiv = document.getElementById('examContent');
+    contentDiv.innerHTML = `
+        <h3>考试完成！</h3>
+        <p>得分：${result.score} / ${result.total_score}</p>
+        <h4>错题：</h4>
+        ${result.wrong_answers.map(w => `
+            <div style="margin: 10px 0; padding: 10px; background: #ffebee; border-radius: 4px;">
+                <p>题目：${w.question_content}</p>
+                <p>你的答案：${w.user_answer}</p>
+                <p>正确答案：${w.correct_answer}</p>
+            </div>
+        `).join('') || '<p>恭喜，全部正确！</p>'}
+        <a href="/exams" class="btn btn-primary">返回试卷列表</a>
+    `;
+}
+
+loadExam();
+</script>
+{% endblock %}

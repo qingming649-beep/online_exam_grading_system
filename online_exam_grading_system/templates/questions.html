@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}题库管理{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>添加题目</h2>
+    <form id="questionForm">
+        <label>题目类型</label>
+        <select id="qType">
+            <option value="single_choice">单选题</option>
+            <option value="true_false">判断题</option>
+        </select>
+        <label>题目内容</label>
+        <textarea id="qContent" required></textarea>
+        <div id="optionsDiv">
+            <label>选项（每行一个）</label>
+            <textarea id="qOptions" placeholder="A. 选项1&#10;B. 选项2&#10;C. 选项3&#10;D. 选项4"></textarea>
+        </div>
+        <label>正确答案</label>
+        <input type="text" id="qAnswer" placeholder="单选题填A/B/C/D，判断题填true/false" required>
+        <label>分值</label>
+        <input type="number" id="qScore" value="1" required>
+        <label>分类</label>
+        <input type="text" id="qCategory" placeholder="如：数学、英语">
+        <button type="submit" class="btn btn-primary">添加题目</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>题库列表</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>类型</th>
+                <th>内容</th>
+                <th>分类</th>
+                <th>分值</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="questionList"></tbody>
+    </table>
+</div>
+
+<script>
+async function loadQuestions() {
+    const res = await fetch('/api/questions');
+    const questions = await res.json();
+    const list = document.getElementById('questionList');
+    list.innerHTML = questions.map(q => `
+        <tr>
+            <td>${q.type === 'single_choice' ? '单选题' : '判断题'}</td>
+            <td>${q.content}</td>
+            <td>${q.category}</td>
+            <td>${q.score}</td>
+            <td>
+                <button onclick="deleteQuestion('${q.id}')" class="btn btn-danger">删除</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function deleteQuestion(id) {
+    if (confirm('确定删除？')) {
+        await fetch(`/api/questions/${id}`, { method: 'DELETE' });
+        loadQuestions();
+    }
+}
+
+document.getElementById('questionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const type = document.getElementById('qType').value;
+    const optionsText = document.getElementById('qOptions').value;
+    const options = optionsText.split('\n').filter(o => o.trim());
+    
+    const data = {
+        type,
+        content: document.getElementById('qContent').value,
+        options: type === 'single_choice' ? options : [],
+        answer: document.getElementById('qAnswer').value,
+        score: parseInt(document.getElementById('qScore').value),
+        category: document.getElementById('qCategory').value
+    };
+    
+    await fetch('/api/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    
+    e.target.reset();
+    loadQuestions();
+});
+
+document.getElementById('qType').addEventListener('change', (e) => {
+    document.getElementById('optionsDiv').style.display = 
+        e.target.value === 'single_choice' ? 'block' : 'none';
+});
+
+loadQuestions();
+</script>
+{% endblock %}

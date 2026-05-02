@@ -1,0 +1,52 @@
+[
+  {
+    "id": "q1",
+    "type": "single_choice",
+    "content": "Python 中用于定义函数的关键字是？",
+    "options": ["A. def", "B. function", "C. func", "D. define"],
+    "answer": "A",
+    "score": 2,
+    "category": "Python基础",
+    "created_at": "2026-05-01T00:00:00"
+  },
+  {
+    "id": "q2",
+    "type": "single_choice",
+    "content": "以下哪个不是 Python 的数据类型？",
+    "options": ["A. int", "B. string", "C. float", "D. boolean"],
+    "answer": "B",
+    "score": 2,
+    "category": "Python基础",
+    "created_at": "2026-05-01T00:00:00"
+  },
+  {
+    "id": "q3",
+    "type": "true_false",
+    "content": "Python 是一种强类型语言。",
+    "options": [],
+    "answer": "true",
+    "score": 1,
+    "category": "Python基础",
+    "created_at": "2026-05-01T00:00:00"
+  },
+  {
+    "id": "q4",
+    "type": "true_false",
+    "content": "在 Python 中，列表的索引从 1 开始。",
+    "options": [],
+    "answer": "false",
+    "score": 1,
+    "category": "Python基础",
+    "created_at": "2026-05-01T00:00:00"
+  },
+  {
+    "id": "q5",
+    "type": "single_choice",
+    "content": "Flask 是什么类型的框架？",
+    "options": ["A. 前端框架", "B. 后端Web框架", "C. 数据科学框架", "D. 游戏框架"],
+    "answer": "B",
+    "score": 2,
+    "category": "Flask",
+    "created_at": "2026-05-01T00:00:00"
+  }
+]

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}试卷管理{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>创建试卷</h2>
+    <form id="examForm">
+        <label>试卷标题</label>
+        <input type="text" id="eTitle" required>
+        <label>试卷描述</label>
+        <textarea id="eDesc"></textarea>
+        <label>选择题目</label>
+        <div id="questionSelect"></div>
+        <button type="submit" class="btn btn-primary">创建试卷</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>试卷列表</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>标题</th>
+                <th>题目数</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="examList"></tbody>
+    </table>
+</div>
+
+<script>
+let allQuestions = [];
+
+async function loadQuestions() {
+    const res = await fetch('/api/questions');
+    allQuestions = await res.json();
+    const selectDiv = document.getElementById('questionSelect');
+    selectDiv.innerHTML = allQuestions.map(q => `
+        <div style="margin: 10px 0; padding: 10px; background: #f9f9f9; border-radius: 4px;">
+            <label>
+                <input type="checkbox" value="${q.id}" class="qCheckbox">
+                ${q.type === 'single_choice' ? '单选题' : '判断题'} - ${q.content} (${q.score}分)
+            </label>
+        </div>
+    `).join('');
+}
+
+async function loadExams() {
+    const res = await fetch('/api/exams');
+    const exams = await res.json();
+    const list = document.getElementById('examList');
+    list.innerHTML = exams.map(e => `
+        <tr>
+            <td>${e.title}</td>
+            <td>${e.question_ids.length}</td>
+            <td>
+                <a href="/exam/${e.id}" class="btn btn-primary">参加考试</a>
+                <a href="/statistics/${e.id}" class="btn btn-primary">查看统计</a>
+            </td>
+        </tr>
+    `).join('');
+}
+
+document.getElementById('examForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const selectedIds = Array.from(document.querySelectorAll('.qCheckbox:checked')).map(cb => cb.value);
+    
+    const data = {
+        title: document.getElementById('eTitle').value,
+        description: document.getElementById('eDesc').value,
+        question_ids: selectedIds
+    };
+    
+    await fetch('/api/exams', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    
+    e.target.reset();
+    loadExams();
+});
+
+loadQuestions();
+loadExams();
+</script>
+{% endblock %}

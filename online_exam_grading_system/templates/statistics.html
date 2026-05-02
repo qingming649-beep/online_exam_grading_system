@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}成绩统计{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>考试统计</h2>
+    <div id="statsContent"></div>
+</div>
+
+<div class="card">
+    <h2>提交记录</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>学生姓名</th>
+                <th>得分</th>
+                <th>提交时间</th>
+            </tr>
+        </thead>
+        <tbody id="submissionList"></tbody>
+    </table>
+</div>
+
+<script>
+const examId = '{{ exam_id }}';
+
+async function loadStatistics() {
+    const res = await fetch(`/api/exams/${examId}/statistics`);
+    const stats = await res.json();
+    
+    const statsDiv = document.getElementById('statsContent');
+    statsDiv.innerHTML = `
+        <p>总提交次数：${stats.total_submissions}</p>
+        <p>平均分：${stats.average_score}</p>
+        <h3>错题率排行：</h3>
+        ${Object.entries(stats.wrong_question_rates)
+            .sort((a, b) => b[1].wrong_rate - a[1].wrong_rate)
+            .map(([qid, info]) => `
+                <div style="margin: 10px 0; padding: 10px; background: #fff3e0; border-radius: 4px;">
+                    <p>${info.content}</p>
+                    <p>错题率：${info.wrong_rate}%</p>
+                </div>
+            `).join('') || '<p>暂无数据</p>'}
+    `;
+    
+    const submissionsRes = await fetch('/api/submissions');
+    const submissions = await submissionsRes.json();
+    const examSubmissions = submissions.filter(s => s.exam_id === examId);
+    
+    const list = document.getElementById('submissionList');
+    list.innerHTML = examSubmissions.map(s => `
+        <tr>
+            <td>${s.student_name}</td>
+            <td>${s.score} / ${s.total_score}</td>
+            <td>${new Date(s.submitted_at).toLocaleString()}</td>
+        </tr>
+    `).join('');
+}
+
+loadStatistics();
+</script>
+{% endblock %}

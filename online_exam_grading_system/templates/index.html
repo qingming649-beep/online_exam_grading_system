@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 在线考试系统{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>在线考试自动判分系统</h1>
+    <p style="margin: 20px 0;">欢迎使用在线考试系统！</p>
+    <a href="/exams" class="btn btn-primary">进入试卷管理</a>
+    <a href="/questions" class="btn btn-primary">进入题库管理</a>
+</div>
+
+<div class="card">
+    <h2>系统功能</h2>
+    <ul style="margin: 20px; line-height: 2;">
+        <li>题库管理：添加、编辑、删除单选题和判断题</li>
+        <li>试卷管理：创建试卷并从题库中选择题目</li>
+        <li>在线考试：学生输入姓名后即可参加考试</li>
+        <li>自动判分：提交后立即显示成绩和错题</li>
+        <li>成绩统计：按试卷统计平均分和错题率</li>
+    </ul>
+</div>
+{% endblock %}
